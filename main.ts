@@ -16,21 +16,21 @@ export async function seedFromMnemonic(params: {
   mnemonic: string;
   passphrase?: string;
   words?: string[];
-}): Promise<Uint8Array> {
+}): Promise<Uint8Array<ArrayBuffer>> {
   const targetList: string[] = params.words || wordlist;
   if (!validateMnemonic(params.mnemonic, targetList)) {
     throw new Error("Invalid Mnemonic Phrase");
   }
-  return await mnemonicToSeed(params.mnemonic, params.passphrase);
+  return new Uint8Array(await mnemonicToSeed(params.mnemonic, params.passphrase));
 }
 
 export async function deriveAccount(params: {
   account: number;
-  seed: Uint8Array;
-}): Promise<Uint8Array> {
+  seed: Uint8Array<ArrayBuffer>;
+}): Promise<Uint8Array<ArrayBuffer>> {
   const data: KeyData = await derivePath(
     `m/44'/148'/${params.account}'`,
     params.seed,
   );
-  return data.key;
+  return new Uint8Array(data.key);
 }

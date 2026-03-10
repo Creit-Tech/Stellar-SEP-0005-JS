@@ -6,8 +6,8 @@ export interface KeyData {
 }
 
 async function hmacSha512(
-  key: Uint8Array,
-  data: Uint8Array,
+  key: Uint8Array<ArrayBuffer>,
+  data: Uint8Array<ArrayBuffer>,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const cryptoKey: CryptoKey = await crypto.subtle.importKey(
     "raw",
@@ -23,11 +23,11 @@ async function hmacSha512(
 const ED25519_CURVE: string = "ed25519 seed";
 const HARDENED_OFFSET = 0x80000000;
 
-async function getMasterKeyFromSeed(seedHex: Uint8Array): Promise<KeyData> {
-  const key: Uint8Array<ArrayBufferLike> = new TextEncoder().encode(ED25519_CURVE);
-  const I: Uint8Array<ArrayBufferLike> = await hmacSha512(key, seedHex);
-  const IL: Uint8Array<ArrayBufferLike> = I.slice(0, 32);
-  const IR: Uint8Array<ArrayBufferLike> = I.slice(32);
+async function getMasterKeyFromSeed(seedHex: Uint8Array<ArrayBuffer>): Promise<KeyData> {
+  const key: Uint8Array<ArrayBuffer> = new TextEncoder().encode(ED25519_CURVE);
+  const I: Uint8Array<ArrayBuffer> = await hmacSha512(key, seedHex);
+  const IL: Uint8Array<ArrayBuffer> = I.slice(0, 32);
+  const IR: Uint8Array<ArrayBuffer> = I.slice(32);
   return { key: IL, chainCode: IR };
 }
 
@@ -43,7 +43,7 @@ async function CKDPriv(
   data.set(key, 1);
   data.set(idx, 1 + key.length);
 
-  const I: Uint8Array<ArrayBuffer> = await hmacSha512(chainCode, data);
+  const I: Uint8Array<ArrayBuffer> = await hmacSha512(new Uint8Array(chainCode), data);
   const IL: Uint8Array<ArrayBuffer> = I.slice(0, 32);
   const IR: Uint8Array<ArrayBuffer> = I.slice(32);
   return { key: IL, chainCode: IR };
@@ -62,7 +62,7 @@ function isValidPath(path: string): boolean {
 
 export async function derivePath(
   path: string,
-  seedHex: Uint8Array,
+  seedHex: Uint8Array<ArrayBuffer>,
 ): Promise<KeyData> {
   if (!isValidPath(path)) throw new Error("Invalid derivation path");
 
