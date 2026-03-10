@@ -1,8 +1,6 @@
-import { mnemonicToSeed, validateMnemonic } from "@scure/bip39";
-import { wordlist } from "@scure/bip39/wordlists/english";
+import { mnemonicToSeed, validateMnemonic, generateMnemonic as mnemonic, entropyToMnemonic } from "@scure/bip39";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { derivePath, type KeyData } from "./hd-keys.ts";
-
-import { generateMnemonic as mnemonic } from "@scure/bip39";
 
 export function generateMnemonic(params?: {
   words?: string[];
@@ -10,6 +8,14 @@ export function generateMnemonic(params?: {
 }): string {
   const targetList: string[] = params?.words || wordlist;
   return mnemonic(targetList, params?.entropyBits);
+}
+
+export function generateMnemonicFromBytes(params: {
+  bytes: Uint8Array<ArrayBuffer>;
+  words?: string[];
+}): string {
+  const targetList: string[] = params?.words || wordlist;
+  return entropyToMnemonic(params.bytes, targetList);
 }
 
 export async function seedFromMnemonic(params: {

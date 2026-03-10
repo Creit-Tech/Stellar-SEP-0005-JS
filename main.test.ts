@@ -1,6 +1,6 @@
 import { describe, test } from "@std/testing/bdd";
 import { assertEquals } from "@std/assert";
-import { deriveAccount, seedFromMnemonic } from "./main.ts";
+import { deriveAccount, seedFromMnemonic, generateMnemonicFromBytes } from "./main.ts";
 import { encodeHex } from "@std/encoding";
 import { Keypair } from "@stellar/stellar-sdk";
 
@@ -139,3 +139,14 @@ describe("SEP-0005 Test Cases", (): void => {
     );
   });
 });
+
+describe("Mnemonic related tests", (): void => {
+  test("Test generateMnemonicFromBits", () => {
+    const bits: Uint8Array<ArrayBuffer> = new Uint8Array(32).fill(0);
+    const mnemonic: string = generateMnemonicFromBytes({ bytes: bits });
+    assertEquals(
+      "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      mnemonic
+    );
+  });
+})
